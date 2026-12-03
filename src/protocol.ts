@@ -30,7 +30,7 @@ void app.whenReady().then(() => {
             }
             return net.fetch(Url.pathToFileURL(filePath).toString());
         } else if (req.url.startsWith("legcord://html/")) {
-            const file = req.url.replace("legcord://html/", "");
+            const file = new URL(req.url).pathname.slice(1);
             const filePath = path.join(import.meta.dirname, "html", `${file}`);
             if (filePath.includes("..")) {
                 return new Response("bad", {

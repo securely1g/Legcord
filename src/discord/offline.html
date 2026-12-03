@@ -14,20 +14,21 @@
         <p role="status" id="status">Waiting for a connection to Discord. Legcord will reconnect automatically.</p>
         <script>
             const params = new URLSearchParams(window.location.hash.slice(1));
-            window.legcord.getLang("waiting_for_discord").then((message) => {
-                if (message) document.getElementById("status").textContent = message;
-            });
             const channel = params.get("channel");
-            const host = channel === "ptb" || channel === "canary" ? channel + ".discord.com" : "discord.com";
+            const host = channel === "ptb" || channel === "canary" ? `${channel}.discord.com` : "discord.com";
             let connecting = false;
             function reconnect() {
                 if (connecting || !navigator.onLine) return;
                 connecting = true;
-                window.location.replace("https://" + host + "/app");
+                window.location.replace(`https://${host}/app`);
             }
             window.addEventListener("online", reconnect);
             // Wi-Fi can already be up while DNS or the gateway is still coming online.
             if (navigator.onLine) setTimeout(reconnect, 5000);
+
+            window.legcord.getLang("waiting_for_discord").then((message) => {
+                if (message) document.getElementById("status").textContent = message;
+            });
         </script>
     </body>
 </html>

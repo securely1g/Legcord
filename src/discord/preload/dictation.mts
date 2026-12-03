@@ -1,6 +1,8 @@
 import { sendDictationTranscript } from "../../common/dictationSend.js";
 import { DictationTranscriber } from "../../common/dictationTranscriber.js";
 
+import { isDiscordNavigationUrl } from "../../common/externalUrlPolicy.js";
+
 const { ipcRenderer } = require("electron");
 
 type DictationStatus =
@@ -24,7 +26,11 @@ type Capture = {
     audio?: ArrayBuffer;
 };
 
-if (ipcRenderer.sendSync("getConfig", "mobileMode")) {
+if (
+    location.protocol === "https:" &&
+    isDiscordNavigationUrl(location.href) &&
+    ipcRenderer.sendSync("getConfig", "mobileMode")
+) {
     document.addEventListener("DOMContentLoaded", () => {
         void installDictation();
     });

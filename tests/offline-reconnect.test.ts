@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { registerHooks } from "node:module";
 import { describe, it } from "node:test";
 import { setImmediate } from "node:timers/promises";
 import { runInNewContext } from "node:vm";
@@ -54,7 +55,7 @@ describe("startup splash", () => {
     }
 });
 
-function waitingPage(onLine: boolean, channel: string) {
+function waitingPage(onLine: boolean, channel: string, localization = Promise.resolve("Localized connection message")) {
     const events = new EventTarget();
     const timers = new Map<number, () => void>();
     const navigations: string[] = [];
@@ -69,7 +70,7 @@ function waitingPage(onLine: boolean, channel: string) {
         legcord: {
             getLang: async (key: string) => {
                 assert.equal(key, "waiting_for_discord");
-                return "Localized connection message";
+                return localization;
             },
         },
         addEventListener: events.addEventListener.bind(events),
@@ -104,6 +105,37 @@ function waitingPage(onLine: boolean, channel: string) {
 }
 
 describe("Discord connection recovery", () => {
+    it("loads the packaged offline HTML file even when the navigation URL carries a channel", async () => {
+        const electron = `data:text/javascript,${encodeURIComponent(`
+            export const routes = new Map();
+            export const app = { whenReady: () => Promise.resolve() };
+            export const protocol = { registerSchemesAsPrivileged() {}, handle: (name, fn) => routes.set(name, fn) };
+            export const net = { fetch: url => url };
+        `)}`;
+        const hook = registerHooks({
+            resolve(specifier, context, nextResolve) {
+                if (specifier === "electron" && context.parentURL?.endsWith("/src/protocol.ts")) {
+                    return { url: electron, shortCircuit: true };
+                }
+                return nextResolve(specifier, context);
+            },
+        });
+        try {
+            await import("../src/protocol.ts");
+            const { routes } = await import(electron);
+            const resource = await routes.get("legcord")({ url: "legcord://html/offline.html#channel=ptb" });
+            assert.equal(resource, new URL("../src/html/offline.html", import.meta.url).href);
+        } finally {
+            hook.deregister();
+        }
+    });
+
+    it("reconnects while waiting for the localized message", () => {
+        const page = waitingPage(false, "ptb", new Promise<string>(() => {}));
+        page.connect();
+        assert.deepEqual(page.navigations, ["https://ptb.discord.com/app"]);
+    });
+
     it("keeps an offline window and retries once after reconnection", async () => {
         const page = waitingPage(false, "stable");
         await setImmediate();
