@@ -31,6 +31,7 @@ import { getWindowState, setWindowState } from "../common/windowState.js";
 import { applyStartupWindowVisibility, revealWindow } from "../common/windowVisibility.js";
 import { disconnectDbusService } from "../dbus.js";
 import { init } from "../main.js";
+import { isDiscordConnectionFailure } from "./discordConnection.js";
 import { registerGlobalKeybinds } from "./globalKeybinds.js";
 import { registerIpc } from "./ipc.js";
 import { setMenu } from "./menu.js";
@@ -395,20 +396,21 @@ function doAfterDefiningTheWindow(passedWindow: BrowserWindow): void {
         }
     }, 1000);
     passedWindow.on("closed", () => clearInterval(pollInterval));
-    switch (getConfig("channel")) {
-        case "stable":
-            void passedWindow.loadURL("https://discord.com/app");
-            break;
-        case "canary":
-            void passedWindow.loadURL("https://canary.discord.com/app");
-            break;
-        case "ptb":
-            void passedWindow.loadURL("https://ptb.discord.com/app");
-            break;
-        default:
-            void passedWindow.loadURL("https://discord.com/app");
-            break;
+    const channel = getConfig("channel");
+    const host = channel === "canary" || channel === "ptb" ? `${channel}.discord.com` : "discord.com";
+    const startUrl = `https://${host}/app`;
+    const offlineParams = new URLSearchParams({ channel });
+    const offlineUrl = `legcord://html/offline.html#${offlineParams}`;
+    function loadPage(url: string) {
+        // did-fail-load handles network failures. Closing the window can also cancel a load.
+        void passedWindow
+            .loadURL(url)
+            .catch((error: Error) => console.debug("[Window] Navigation failed:", error.message));
     }
+    passedWindow.webContents.on("did-fail-load", (_event, code, _description, url, isMainFrame) => {
+        if (isDiscordConnectionFailure(startUrl, url, code, isMainFrame)) loadPage(offlineUrl);
+    });
+    loadPage(net.isOnline() ? startUrl : offlineUrl);
 
     // When splash won't run, finalize visibility here (splashEnd never fires).
     if (getConfig("skipSplash") || isBackgroundStart()) {
