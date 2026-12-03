@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Legcord</title>
+        <style>
+            :root { color-scheme: dark; font: 1rem/1.5 system-ui, sans-serif; }
+            body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #202225; color: #eee; }
+            p { max-width: 30ch; margin: 2rem; text-align: center; }
+        </style>
+    </head>
+    <body>
+        <p role="status" id="status">Waiting for a connection to Discord. Legcord will reconnect automatically.</p>
+        <script>
+            const params = new URLSearchParams(window.location.hash.slice(1));
+            window.legcord.getLang("waiting_for_discord").then((message) => {
+                if (message) document.getElementById("status").textContent = message;
+            });
+            const channel = params.get("channel");
+            const host = channel === "ptb" || channel === "canary" ? channel + ".discord.com" : "discord.com";
+            let connecting = false;
+            function reconnect() {
+                if (connecting || !navigator.onLine) return;
+                connecting = true;
+                window.location.replace("https://" + host + "/app");
+            }
+            window.addEventListener("online", reconnect);
+            // Wi-Fi can already be up while DNS or the gateway is still coming online.
+            if (navigator.onLine) setTimeout(reconnect, 5000);
+        </script>
+    </body>
+</html>
