@@ -10,3 +10,6 @@ minimumReleaseAgeExclude:
 
 overrides:
   yauzl: "^3.3.1" # Electron still can't get their shit together https://github.com/electron/electron/issues/51619
+
+patchedDependencies:
+  '@uwu/lune@1.6.3': patches/@uwu__lune@1.6.3.patch

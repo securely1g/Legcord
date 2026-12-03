@@ -7,6 +7,9 @@ settings:
 overrides:
   yauzl: ^3.3.1
 
+patchedDependencies:
+  '@uwu/lune@1.6.3': f3a952ca8ae0052e67d91d9e3e7f1a26e825f95940916c60312cfc5254b363bd
+
 importers:
 
   .:
@@ -62,7 +65,7 @@ importers:
         version: 8.18.1
       '@uwu/lune':
         specifier: ^1.6.3
-        version: 1.6.3
+        version: 1.6.3(patch_hash=f3a952ca8ae0052e67d91d9e3e7f1a26e825f95940916c60312cfc5254b363bd)
       '@uwu/shelter-defs':
         specifier: ^1.5.1
         version: 1.5.1
@@ -3755,7 +3758,7 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@uwu/lune@1.6.3':
+  '@uwu/lune@1.6.3(patch_hash=f3a952ca8ae0052e67d91d9e3e7f1a26e825f95940916c60312cfc5254b363bd)':
     dependencies:
       '@babel/core': 7.29.7
       '@babel/preset-typescript': 7.29.7(@babel/core@7.29.7)
