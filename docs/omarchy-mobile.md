@@ -1,12 +1,14 @@
 # Omarchy Mobile fork
 
-This branch builds Legcord 1.3.1-omarchy.9. It retains the existing `legcord`
+This branch builds Legcord 1.3.1-omarchy.11. It retains the existing `legcord`
 profile and login, and packages the application as `legcord-mobile-git` on Arch.
 Fork builds use manual updates so an upstream binary cannot replace the patch.
 
 ## Mobile layout
 
-Enable **Mobile Mode** in Legcord settings and restart. On Linux, mobile mode
+New profiles in the Omarchy Linux build start with **Mobile Mode** enabled.
+You can change it in Legcord settings and restart. Setup and upgrades keep
+your saved choice. On Linux, mobile mode
 uses an opaque window without a titlebar or window-close button, leaving
 Discord's own settings-close button available. On Omarchy Mobile, swipe up
 from the dock to open recent apps, then flick Legcord's card upward to close

@@ -35,6 +35,14 @@ function ensureConfigCache(): Settings {
     return configCache;
 }
 
+// Omarchy phone packages share the version suffix on ARM and in the Linux VM.
+function profileDefaults(): Settings {
+    return {
+        ...defaults,
+        mobileMode: process.platform === "linux" && app.getVersion().includes("-omarchy."),
+    };
+}
+
 /** Keys that exist in Settings but must not be writable from renderer IPC. */
 const IPC_BLOCKED_SETTINGS_KEYS = new Set<keyof Settings>(["disableDangerousSwitchBlocking"]);
 
@@ -256,14 +264,15 @@ export function checkIfConfigIsBroken(): void {
         const settingsKeys = Object.keys(settingsObject) as (keyof Settings)[];
         // Managed filter preferences are projections, not required user-profile
         // entries. Migration must not reset profiles or repeatedly fill locked keys.
-        const defaultKeys = (Object.keys(defaults) as (keyof Settings)[]).filter((key) => !isLockedManagedSetting(key));
+        const expected = profileDefaults();
+        const defaultKeys = (Object.keys(expected) as (keyof Settings)[]).filter((key) => !isLockedManagedSetting(key));
 
         const missingKeysInSettings = defaultKeys.filter((key) => !settingsKeys.includes(key));
         configWasFine = missingKeysInSettings.length === 0;
 
         defaultKeys.forEach((key: keyof Settings) => {
             const valueInSettings = settingsObject[key];
-            const valueInDefaults = defaults[key];
+            const valueInDefaults = expected[key];
             if (!valueInSettings || !valueInDefaults) return;
             if (typeof valueInDefaults !== typeof valueInSettings) {
                 console.log(
@@ -276,7 +285,7 @@ export function checkIfConfigIsBroken(): void {
 
         missingKeysInSettings.forEach((missingKey) => {
             console.log(`Missing config root entry ${missingKey}, setting default config for this entry...`);
-            setConfig(missingKey, defaults[missingKey]);
+            setConfig(missingKey, expected[missingKey]);
         });
 
         console.log(configWasFine ? "Config is fine" : "Config is now fine");
@@ -303,10 +312,12 @@ function checkWindowStateIntegrity(): void {
 }
 
 export function setup(): void {
+    if (getManagedSettingsPolicy().managed) return;
     console.log("Setting up temporary Legcord settings.");
-    setConfigBulk({
-        ...defaults,
-    });
+    const initial = profileDefaults();
+    const savedMobileMode = ensureConfigCache().mobileMode;
+    if (typeof savedMobileMode === "boolean") initial.mobileMode = savedMobileMode;
+    setConfigBulk(initial);
 }
 
 export function setFirstRun(value: boolean): void {
