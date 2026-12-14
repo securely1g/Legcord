@@ -1,6 +1,6 @@
 # Omarchy Mobile fork
 
-This branch builds Legcord 1.3.1-omarchy.11. It retains the existing `legcord`
+This branch builds Legcord 1.3.1-omarchy.12. It retains the existing `legcord`
 profile and login, and packages the application as `legcord-mobile-git` on Arch.
 Fork builds use manual updates so an upstream binary cannot replace the patch.
 
@@ -26,6 +26,11 @@ messages work the same way. This remains Discord's experimental mobile web inter
 the native Android/iOS app.
 
 Mobile mode hides the App Launcher button from the message composer.
+
+Tap **+** in the server rail to open **Create Your Server**. On narrow screens,
+the template list scrolls inside the dialog, with **Join a Server** below it.
+The offline layout test in `pnpm test` uses Chrome or Chromium. Set `CHROME_BIN`
+if the executable is outside your path.
 
 ## External links and embeds
 
